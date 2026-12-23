@@ -34,7 +34,7 @@ let preparedBlob = null;
 let resolver = [];
 const shareView = {
     mount() {}, destroy() {}, open() {}, close() {}, sync() {},
-    getCanvas: () => ({}),
+    getPreviewHost: () => ({}), fitPreview() {}, setBusy() {},
 };
 const exportBlob = new Blob(['png'], { type: 'image/png' });
 const shareController = createShareCardController({
@@ -42,7 +42,6 @@ const shareController = createShareCardController({
     renderer: {
         renderPreview: () => new Promise(resolve => resolver.push(resolve)),
         renderExport: async () => ({ blob: exportBlob, mimeType: 'image/png', width: 900, height: 1400 }),
-        renderFullLengthExport: async () => ({ blob: exportBlob, mimeType: 'image/png', width: 1080, height: 2400 }),
         destroy() {},
     },
     getSettings: () => settings,
@@ -66,9 +65,6 @@ await Promise.all([shareController.exportImage(), shareController.exportImage()]
 assert.equal(renders.length, 0);
 assert.equal(preparedBlob, exportBlob);
 assert.match(preparedFilename, /\.png$/);
-await shareController.exportFullLengthImage();
-assert.equal(renders.length, 0);
-assert.match(preparedFilename, /-全文长图\.png$/);
 shareController.destroy();
 
 let fallbackDownload = null;
@@ -78,7 +74,6 @@ const fallbackController = createShareCardController({
     renderer: {
         renderPreview: async () => null,
         renderExport: async () => ({ blob: exportBlob }),
-        renderFullLengthExport: async () => ({ blob: exportBlob }),
         destroy() {},
     },
     getSettings: () => settings,
@@ -100,7 +95,6 @@ const cancelledController = createShareCardController({
     renderer: {
         renderPreview: async () => null,
         renderExport: async () => { cancelledRenderCount += 1; return { blob: exportBlob }; },
-        renderFullLengthExport: async () => ({ blob: exportBlob }),
         destroy() {},
     },
     getSettings: () => settings,

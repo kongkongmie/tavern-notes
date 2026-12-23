@@ -22,6 +22,7 @@ const html = renderAppShellMarkup({
     themeCapabilities: {},
     shareCardThemes: [{ id: 'test-theme', labelKey: 'testTheme' }],
     shareCardBackgrounds: [{ id: 'test-background', labelKey: 'testBackground', value: '#fff' }],
+    shareCardFonts: [{ id: 'test-font', labelKey: 'testFont' }],
     idPrefix: 'tavern-notes',
     classPrefix: 'tn',
     brandIconMarkup: '<i class="fa-solid fa-book-open"></i>',

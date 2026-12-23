@@ -1,11 +1,14 @@
+import { DEFAULT_SHARE_CARD_BACKGROUND } from './share-card-palette.js';
+
 export function normalizeShareCardSettings(settings = {}) {
     return {
         ...settings,
         theme: settings.theme || 'calendar',
-        background: settings.background || '#eef7f2',
+        background: settings.background || DEFAULT_SHARE_CARD_BACKGROUND,
         fontFamily: settings.fontFamily || 'system-ui',
         fontScale: Math.min(Math.max(Number(settings.fontScale || 0.8), 0.65), 1.1),
         showCharacter: settings.showCharacter !== false,
+        showUser: settings.showUser !== false,
         showDate: settings.showDate !== false,
         importedFonts: Array.isArray(settings.importedFonts) ? settings.importedFonts : [],
     };

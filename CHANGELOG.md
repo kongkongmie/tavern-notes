@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0
+
+- Share cards are redrawn after WeRead's excerpt cards. There are five layouts: Classic, Calendar, Brocade, Ink White and Letter. The old Dialogue layout is gone; cards set to it open as Calendar.
+- Text keeps one reading size however short or long the note is; only the font-size slider changes it. The card grows with the text, so one export always contains the whole note. The separate full-length export is gone.
+- Character name, your own name and the date can each be shown or hidden. The chat or branch name is no longer printed on the card.
+- Twelve colour pairs and three typefaces: Song (Noto Serif SC), Kai (LXGW WenKai) and Sans. Song and Kai are open-source fonts downloaded from registry.npmmirror.com when a card is opened; without a connection the system font is used.
+- The share dialog no longer lets options show through above the preview. The preview and the options scroll separately, and the export button stays in place.
+- Fixed: share cards failed for characters without an avatar.
+
 ## 3.0.1
 
 - User inputs on the same floor are versions again. Editing or rewriting a message adds a new version you can switch between with the left / right arrows, as before 3.0.0. Only an identical text sent again on the same floor is kept once (the newest copy), and a new version keeps the floor's tags.

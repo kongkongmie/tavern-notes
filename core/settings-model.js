@@ -1,11 +1,12 @@
 import { compactFontCss } from './font-model.js';
+import { DEFAULT_SHARE_CARD_BACKGROUND } from './share-card-palette.js';
 
 export const SETTINGS_SCHEMA_VERSION = 1;
 
 const DEFAULT_FLOOR_CAPTURE_SELECTOR = 'content, .content, [data-tavern-notes-content], [data-note-content], .comment, .mes_text';
 const LEGACY_FLOOR_CAPTURE_SELECTOR = '.comment, [data-tavern-notes-content], [data-note-content], .mes_text';
 const LANGUAGES = new Set(['auto', 'zh-CN', 'zh-TW', 'en', 'ko']);
-const SHARE_THEMES = new Set(['calendar', 'jianshu', 'dialogue', 'mobai']);
+const SHARE_THEMES = new Set(['classic', 'calendar', 'jianshu', 'mobai', 'letter']);
 
 function deepFreeze(value) {
     if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
@@ -45,13 +46,14 @@ export const DEFAULT_SETTINGS = deepFreeze({
     recentTags: [],
     shareCard: {
         theme: 'calendar',
-        background: '#eef7f2',
+        background: DEFAULT_SHARE_CARD_BACKGROUND,
         textColor: '',
         fontFamily: 'system-ui',
         fontImport: '',
         importedFonts: [],
         fontScale: 0.8,
         showCharacter: true,
+        showUser: true,
         showDate: true,
     },
 });
@@ -121,6 +123,7 @@ function normalizeShareCard(raw = {}) {
         importedFonts: normalizeImportedFonts(raw.importedFonts),
         fontScale: Number.isFinite(fontScale) && fontScale > 0 ? fontScale : DEFAULT_SETTINGS.shareCard.fontScale,
         showCharacter: raw.showCharacter !== false,
+        showUser: raw.showUser !== false,
         showDate: raw.showDate !== false,
     };
 }

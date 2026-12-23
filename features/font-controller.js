@@ -27,6 +27,7 @@ export function createFontController({ repository, view, getSettings, updateSett
         const stored = font.dataUrl ? { dataUrl: font.dataUrl } : await repository.getFont(font.id);
         if (!stored?.dataUrl) throw errors.missing?.() || new Error('font-missing');
         await view.loadFont({ name: stripFontQuotes(font.name), dataUrl: stored.dataUrl });
+        return stored.dataUrl;
     }
 
     return {
@@ -96,11 +97,9 @@ export function createFontController({ repository, view, getSettings, updateSett
         async resolveFont() {
             const family = stripFontQuotes(getSettings()?.fontFamily);
             const local = fonts().find(item => item.type === 'local' && stripFontQuotes(item.name) === family);
-            if (local) await loadLocal(local);
-            this.applyCss();
-            return { font: createFontStack(getSettings()) };
+            if (local) return { css: `@font-face { font-family: ${quoteFontFamily(local.name)}; src: url("${await loadLocal(local)}"); }` };
+            return { css: sanitizeFontCss(getSettings()?.fontImport || '') };
         },
-        waitForFont: (font, text) => view.waitForFont(font, text),
         destroy() { mounted = false; generation += 1; view.destroy(); },
     };
 }

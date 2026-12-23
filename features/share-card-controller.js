@@ -22,10 +22,12 @@ export function createShareCardController({
         const settings = normalizeShareCardSettings({ ...getSettings(), ...settingsPatch });
         try {
             const value = await renderer.renderPreview({
-                canvas: view.getCanvas(),
+                host: view.getPreviewHost(),
                 note: normalizeShareCardContent(currentNote),
                 settings,
+                isCurrent: () => mounted && request === generation,
             });
+            if (mounted && request === generation) view.fitPreview();
             return mounted && request === generation ? value : null;
         } catch (error) {
             if (mounted && request === generation) onEvent('error', error);
@@ -41,22 +43,18 @@ export function createShareCardController({
         return result;
     }
 
-    async function exportImage({ fullLength = false } = {}) {
+    async function exportImage() {
         if (!mounted || !currentNote || exporting) return null;
         exporting = true;
+        view.setBusy(true);
         onEvent('exporting', true);
         try {
             const settings = normalizeShareCardSettings(getSettings());
-            const baseFilename = createShareCardFilename(currentNote, { brand });
-            const filename = fullLength ? baseFilename.replace(/\.png$/i, '-全文长图.png') : baseFilename;
+            const note = normalizeShareCardContent(currentNote);
+            const filename = createShareCardFilename(note, { brand });
             const destination = await prepareDownload(filename);
             if (destination?.cancelled) return { cancelled: true, filename };
-            const renderExport = fullLength ? renderer.renderFullLengthExport : renderer.renderExport;
-            const result = await renderExport({
-                canvas: view.getCanvas(),
-                note: normalizeShareCardContent(currentNote),
-                settings,
-            });
+            const result = await renderer.renderExport({ note, settings });
             if (!(result?.blob instanceof Blob) || result.blob.size === 0) {
                 throw new Error('share-card-export-empty-result');
             }
@@ -69,6 +67,7 @@ export function createShareCardController({
             return null;
         } finally {
             exporting = false;
+            view.setBusy(false);
             if (mounted) onEvent('exporting', false);
         }
     }
@@ -100,7 +99,6 @@ export function createShareCardController({
             return result;
         },
         exportImage,
-        exportFullLengthImage: () => exportImage({ fullLength: true }),
         close,
         destroy() {
             mounted = false;

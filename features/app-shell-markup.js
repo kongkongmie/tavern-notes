@@ -13,6 +13,7 @@ export function renderAppShellMarkup({
     themeCapabilities,
     shareCardThemes,
     shareCardBackgrounds,
+    shareCardFonts,
     idPrefix,
     classPrefix,
     brandIconMarkup,
@@ -256,61 +257,66 @@ export function renderAppShellMarkup({
             })}
             <div id="${idPrefix}-share-menu" aria-hidden="true">
                 <div class="${ui('share-card')}">
-                    <button class="${ui('icon-button')} ${ui('share-close')}" title="${htmlEscape(t('close'))}" aria-label="${htmlEscape(t('close'))}"><i class="fa-solid fa-xmark"></i></button>
-                    <div class="${classPrefix}-share-preview-wrap">
-                        <canvas id="${idPrefix}-share-canvas" width="900" height="1400"></canvas>
-                    </div>
-                    <div class="${classPrefix}-share-controls">
+                    <header class="${classPrefix}-share-head">
                         <div class="${ui('export-title')}">${htmlEscape(t('shareCard'))}</div>
+                        <button class="${ui('icon-button')} ${ui('share-close')}" title="${htmlEscape(t('close'))}" aria-label="${htmlEscape(t('close'))}"><i class="fa-solid fa-xmark"></i></button>
+                    </header>
+                    <div class="${classPrefix}-share-stage"><div id="${idPrefix}-share-preview" class="${classPrefix}-share-preview"></div></div>
+                    <div class="${classPrefix}-share-controls">
                         <section class="${classPrefix}-share-section">
-                            <label class="${classPrefix}-share-label">${htmlEscape(t('theme'))}</label>
+                            <div class="${classPrefix}-share-label">${htmlEscape(t('shareLayout'))}</div>
                             <div class="${classPrefix}-share-theme-row">
                                 ${shareCardThemes.map(theme => `<button class="${ui('share-choice')}" data-share-theme="${theme.id}" type="button">${htmlEscape(t(theme.labelKey))}</button>`).join('')}
                             </div>
                         </section>
                         <section class="${classPrefix}-share-section">
-                            <label class="${classPrefix}-share-label">${htmlEscape(t('background'))}</label>
+                            <div class="${classPrefix}-share-label">${htmlEscape(t('shareColor'))}</div>
                             <div class="${classPrefix}-share-bg-row">
-                                ${shareCardBackgrounds.map(color => `<button class="${ui('share-bg')}" data-share-bg="${color}" type="button" style="--share-bg:${color}"></button>`).join('')}
-                            </div>
-                            <div class="${classPrefix}-share-custom-color-row">
-                                <label><span>${htmlEscape(t('customBackground'))}</span><input id="${idPrefix}-share-custom-background" type="color" value="#eef7f2" /></label>
-                                <label><span>${htmlEscape(t('customTextColor'))}</span><input id="${idPrefix}-share-custom-text-color" type="color" value="#103f25" /></label>
+                                ${shareCardBackgrounds.map(color => `<button class="${ui('share-bg')}" data-share-bg="${color}" type="button" aria-label="${color}" style="--share-bg:${color}"></button>`).join('')}
                             </div>
                         </section>
                         <section class="${classPrefix}-share-section">
-                            <label class="${classPrefix}-share-label">${htmlEscape(t('fontSize'))} <span id="${idPrefix}-share-font-size-value">80%</span></label>
-                            <input id="${idPrefix}-share-font-size" type="range" min="65" max="110" step="5" value="80" />
-                            <label class="${classPrefix}-share-label">${htmlEscape(t('display'))}</label>
+                            <div class="${classPrefix}-share-label">${htmlEscape(t('font'))}</div>
+                            <div class="${classPrefix}-share-font-row">
+                                ${shareCardFonts.map(font => `<button class="${classPrefix}-share-font-choice" data-share-font="${font.id}" type="button">${htmlEscape(t(font.labelKey))}</button>`).join('')}
+                            </div>
+                        </section>
+                        <section class="${classPrefix}-share-section">
+                            <div class="${classPrefix}-share-label">${htmlEscape(t('display'))}</div>
                             <div class="${classPrefix}-share-toggle-row">
                                 <label><input id="${idPrefix}-share-show-character" type="checkbox" />${htmlEscape(t('characterName'))}</label>
+                                <label><input id="${idPrefix}-share-show-user" type="checkbox" />${htmlEscape(t('myName'))}</label>
                                 <label><input id="${idPrefix}-share-show-date" type="checkbox" />${htmlEscape(t('date'))}</label>
                             </div>
                         </section>
                         <section class="${classPrefix}-share-section">
-                            <label class="${classPrefix}-share-label">${htmlEscape(t('font'))}</label>
-                            <input id="${idPrefix}-share-font" class="${classPrefix}-theme-input" type="text" placeholder='例如 STDongGuanTi, 思源宋体, serif' />
-                            <label class="${classPrefix}-share-label">${htmlEscape(t('savedFonts'))}</label>
-                            <select id="${idPrefix}-share-saved-fonts" class="${classPrefix}-theme-input"></select>
-                            <details class="${classPrefix}-share-more-fonts">
-                                <summary><i class="fa-solid fa-font"></i>${htmlEscape(t('shareImportFonts'))}</summary>
-                                <label class="${classPrefix}-share-label">${htmlEscape(t('fontImport'))}</label>
-                                <textarea id="${idPrefix}-share-font-import" class="${classPrefix}-share-font-import" spellcheck="false" placeholder='https://fontsapi.zeoseven.com/488/main/result.css'></textarea>
-                                <div class="${classPrefix}-share-help">
-                                    ${htmlEscape(t('fontHelp'))}
-                                    <a href="https://fonts.zeoseven.com/" target="_blank" rel="noopener noreferrer">${htmlEscape(t('findFonts'))}</a>
-                                </div>
-                                <button id="${idPrefix}-share-import-font" class="${ui('export-choice')} ${classPrefix}-share-wide-action" type="button"><i class="fa-solid fa-font"></i><span>${htmlEscape(t('importFont'))}</span></button>
-                                <button id="${idPrefix}-share-import-local-font" class="${ui('export-choice')} ${classPrefix}-share-wide-action" type="button"><i class="fa-solid fa-file-import"></i><span>${htmlEscape(t('importLocalFont'))}</span></button>
-                            </details>
+                            <label class="${classPrefix}-share-label" for="${idPrefix}-share-font-size">${htmlEscape(t('fontSize'))} <span id="${idPrefix}-share-font-size-value">80%</span></label>
+                            <input id="${idPrefix}-share-font-size" type="range" min="65" max="110" step="5" value="80" />
                         </section>
-                        <div class="${classPrefix}-share-actions">
-                            <button id="${idPrefix}-share-download" class="${ui('export-choice')} ${classPrefix}-share-primary" type="button"><i class="fa-solid fa-download"></i><span>${htmlEscape(t('exportPng'))}</span></button>
-                            <button id="${idPrefix}-share-download-full" class="${ui('export-choice')}" type="button"><i class="fa-solid fa-file-image"></i><span>${htmlEscape(t('exportFullLengthPng'))}</span></button>
-                            <button id="${idPrefix}-share-redraw" class="${ui('export-choice')} ${classPrefix}-share-redraw" type="button" title="${htmlEscape(t('redrawPreview'))}" aria-label="${htmlEscape(t('redrawPreview'))}"><i class="fa-solid fa-rotate"></i></button>
-                        </div>
+                        <details class="${classPrefix}-share-more-fonts">
+                            <summary>${htmlEscape(t('shareMore'))}</summary>
+                            <div class="${classPrefix}-share-custom-color-row">
+                                <label><span>${htmlEscape(t('customBackground'))}</span><input id="${idPrefix}-share-custom-background" type="color" value="#f3ecdc" /></label>
+                                <label><span>${htmlEscape(t('customTextColor'))}</span><input id="${idPrefix}-share-custom-text-color" type="color" value="#463a2a" /></label>
+                            </div>
+                            <label class="${classPrefix}-share-label" for="${idPrefix}-share-font">${htmlEscape(t('font'))}</label>
+                            <input id="${idPrefix}-share-font" class="${classPrefix}-theme-input" type="text" placeholder='例如 STDongGuanTi, 思源宋体, serif' />
+                            <label class="${classPrefix}-share-label" for="${idPrefix}-share-saved-fonts">${htmlEscape(t('savedFonts'))}</label>
+                            <select id="${idPrefix}-share-saved-fonts" class="${classPrefix}-theme-input"></select>
+                            <label class="${classPrefix}-share-label" for="${idPrefix}-share-font-import">${htmlEscape(t('fontImport'))}</label>
+                            <textarea id="${idPrefix}-share-font-import" class="${classPrefix}-share-font-import" spellcheck="false" placeholder='https://fontsapi.zeoseven.com/488/main/result.css'></textarea>
+                            <div class="${classPrefix}-share-help">
+                                ${htmlEscape(t('fontHelp'))}
+                                <a href="https://fonts.zeoseven.com/" target="_blank" rel="noopener noreferrer">${htmlEscape(t('findFonts'))}</a>
+                            </div>
+                            <button id="${idPrefix}-share-import-font" class="${ui('export-choice')} ${classPrefix}-share-wide-action" type="button"><i class="fa-solid fa-font"></i><span>${htmlEscape(t('importFont'))}</span></button>
+                            <button id="${idPrefix}-share-import-local-font" class="${ui('export-choice')} ${classPrefix}-share-wide-action" type="button"><i class="fa-solid fa-file-import"></i><span>${htmlEscape(t('importLocalFont'))}</span></button>
+                        </details>
                         <input id="${idPrefix}-share-local-font-file" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden />
                     </div>
+                    <footer class="${classPrefix}-share-actions">
+                        <button id="${idPrefix}-share-download" class="${ui('export-choice')} ${classPrefix}-share-primary" type="button"><i class="fa-solid fa-download"></i><span>${htmlEscape(t('exportPng'))}</span></button>
+                    </footer>
                     <style id="${idPrefix}-share-font-style"></style>
                 </div>
             </div>

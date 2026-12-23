@@ -47,7 +47,8 @@ assert.match(userCapture, /prepareUserInputCapture/, 'recording toggle must stil
 const autoCaptureToggle = entry.match(/async function toggleAutoCaptureUserInput\(\) \{[\s\S]*?\n\}/)?.[0] || '';
 assert.match(autoCaptureToggle, /notify\(state\.autoCaptureUserInput/);
 assert.doesNotMatch(autoCaptureToggle, /renderFilterTabs/, 'recording toggle must not call an undefined filter renderer');
-assert.match(shareRenderer, /await waitForFont\(descriptor\.font, fontSample\)/, 'canvas fonts must preload the actual note characters');
+assert.match(shareRenderer, /loadFontCss\(\{[^}]*text \}\)/, 'card fonts must be loaded for the actual note characters');
+assert.doesNotMatch(shareRenderer, /note\.chat/, 'share cards must not print chat or branch names');
 assert.match(entry, /\.tn-header'\)\?\.addEventListener\('click', expandArchiveReadingMode\)/, 'collapsed header must expand when tapped');
 assert.match(sharedCss, /tn-reading-mode[\s\S]*?max-height:\s*0 !important[\s\S]*?transform:\s*translateY\(-8px\)/, 'reading mode controls should collapse with a transition');
 assert.match(sharedShell, /ui\('reading-mode-expand'\)[\s\S]*?t\('expandToolbar'\)/, 'collapsed mode needs a visible, labelled expand control');

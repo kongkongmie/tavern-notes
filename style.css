@@ -3280,50 +3280,6 @@
     z-index: 1;
 }
 
-.tn-share-card {
-    position: relative;
-    width: min(820px, calc(100% - 20px));
-    max-height: calc(100% - 20px);
-    padding: 22px;
-    box-sizing: border-box;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: grid;
-    grid-template-columns: minmax(260px, 390px) minmax(260px, 1fr);
-    gap: 18px;
-}
-
-.tn-share-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 1;
-}
-
-.tn-share-preview-wrap {
-    min-width: 0;
-    border-radius: 16px;
-    padding: 0;
-    display: grid;
-    place-items: center;
-    background: transparent;
-    box-shadow: none;
-}
-
-#tavern-notes-share-canvas {
-    width: min(100%, 330px);
-    height: auto;
-    border-radius: 0;
-    background: #fff;
-    box-shadow: 0 2px 10px rgba(30, 25, 20, 0.12);
-}
-
-.tn-share-controls {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
 .tn-share-label {
     margin: 6px 0 8px;
     color: var(--tn-em);
@@ -3488,20 +3444,6 @@
     background: var(--tn-mini-button-bg);
     box-shadow: var(--tn-mini-button-shadow);
     cursor: pointer;
-}
-
-.tn-share-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 8px;
-}
-
-.tn-share-actions .tn-export-choice {
-    min-height: 38px;
-    margin-top: 0;
-    justify-content: center;
 }
 
 .tn-theme-name {
@@ -4186,19 +4128,6 @@
         height: 32px;
     }
 
-    .tn-share-card {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-        padding: 18px;
-    }
-
-    #tavern-notes-share-canvas {
-        width: min(100%, 270px);
-    }
-
-    .tn-share-actions {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 
 @media (min-width: 641px) and (max-width: 980px) {
@@ -4317,72 +4246,128 @@
     .tn-batch-bar button { flex: 1 1 auto; }
 }
 
-/* ── Share card dialog layout (2026-11-14): preview stays in view, controls grouped, export bar pinned ── */
+/* ── Share card dialog: the preview and the options scroll separately, header and export bar never move ── */
 .tn-share-card {
-    align-items: start;
+    position: relative;
+    display: grid;
+    grid-template: "head head" auto "stage controls" minmax(0, 1fr) "stage actions" auto / minmax(0, 1.1fr) minmax(280px, 1fr);
+    width: min(860px, calc(100% - 20px));
+    height: min(740px, calc(100% - 20px));
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
-.tn-share-preview-wrap {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    align-self: start;
-    padding: 14px;
-    border-radius: 18px;
-    background: var(--tn-control-inset-bg);
-    box-shadow: var(--tn-control-inset-shadow);
+.tn-share-head {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px 12px 22px;
+    border-bottom: 1px solid color-mix(in srgb, var(--tn-line) 70%, transparent);
 }
 
-#tavern-notes-share-canvas {
-    width: 100%;
-    max-width: 360px;
-    max-height: calc(100dvh - 150px);
-    object-fit: contain;
+.tn-share-head .tn-export-title {
+    margin: 0;
+    padding: 0;
+}
+
+.tn-share-stage {
+    grid-area: stage;
+    display: grid;
+    place-items: safe center;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--tn-ink) 7%, transparent);
+}
+
+.tn-share-preview {
+    width: 390px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.2);
+}
+
+.tn-share-controls {
+    grid-area: controls;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 22px 20px;
+    box-sizing: border-box;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
 }
 
 .tn-share-section {
+    margin-bottom: 18px;
+}
+
+.tn-share-section .tn-share-label {
+    display: block;
+    margin: 0 0 8px;
+}
+
+.tn-share-theme-row,
+.tn-share-bg-row,
+.tn-share-font-row,
+.tn-share-toggle-row {
     display: flex;
-    flex-direction: column;
-    padding: 10px 0 12px;
-    border-top: 1px solid color-mix(in srgb, var(--tn-line) 70%, transparent);
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
 }
 
-.tn-share-controls > .tn-export-title + .tn-share-section {
-    border-top: 0;
-    padding-top: 4px;
+.tn-share-bg-row {
+    gap: 12px;
+    padding: 4px;
 }
 
-.tn-share-section .tn-share-label:first-child {
-    margin-top: 0;
+.tn-share-bg {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    padding: 0;
 }
 
-.tn-share-more-fonts {
-    margin-top: 10px;
+.tn-share-choice,
+.tn-share-font-choice {
+    flex: none;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--tn-line) 72%, transparent);
+    border-radius: 10px;
+    color: var(--tn-ink);
+    background: transparent;
+    box-shadow: none;
+    font: inherit;
+    font-size: calc(13px * var(--tavern-notes-ui-scale, 1));
+    cursor: pointer;
+}
+
+.tn-share-choice:hover,
+.tn-share-choice.active,
+.tn-share-font-choice:hover,
+.tn-share-font-choice.active {
+    color: var(--tn-quote);
+    border-color: var(--tn-quote);
+    background: color-mix(in srgb, var(--tn-quote) 12%, transparent);
+    box-shadow: none;
+    transform: none;
 }
 
 .tn-share-more-fonts > summary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 0;
+    padding: 10px 0;
     cursor: pointer;
     color: var(--tn-em);
     font-size: calc(13px * var(--tavern-notes-ui-scale, 1));
-    list-style: none;
 }
 
-.tn-share-more-fonts > summary::-webkit-details-marker {
-    display: none;
-}
-
-.tn-share-more-fonts > summary::after {
-    content: "▸";
-    margin-left: auto;
-    transition: transform 120ms ease;
-}
-
-.tn-share-more-fonts[open] > summary::after {
-    transform: rotate(90deg);
+.tn-share-more-fonts .tn-share-label {
+    display: block;
+    margin: 14px 0 6px;
 }
 
 .tn-share-more-fonts .tn-share-wide-action {
@@ -4390,55 +4375,48 @@
 }
 
 .tn-share-actions {
-    position: sticky;
-    bottom: -22px;
-    z-index: 2;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-    margin: 6px -22px -22px;
-    padding: 12px 22px 18px;
+    grid-area: actions;
+    padding: 12px 22px 16px;
     border-top: 1px solid color-mix(in srgb, var(--tn-line) 70%, transparent);
-    background: var(--tn-card-bg);
-}
-
-.tn-share-actions .tn-share-redraw {
-    min-width: 42px;
-    padding: 0 12px;
 }
 
 .tn-share-actions .tn-share-primary {
+    width: 100%;
+    min-height: 42px;
+    margin: 0;
+    justify-content: center;
     color: var(--tn-ink);
     background: var(--tn-card-bg-active);
     box-shadow: var(--tn-card-active-shadow);
 }
 
-@media (max-width: 640px) {
-    .tn-share-preview-wrap {
-        top: -18px;
-        padding: 10px;
-        margin: -4px 0 0;
+.tn-share-actions .tn-share-primary:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+@container tavern-notes-panel (max-width: 760px) {
+    .tn-share-card { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); width: calc(100% - 12px); }
+    .tn-share-controls { padding: 14px 16px; }
+    .tn-share-actions { padding: 10px 16px 12px; }
+}
+
+@container tavern-notes-panel (max-width: 560px) {
+    .tn-share-card {
+        grid-template: "head" auto "stage" minmax(0, 1fr) "controls" auto "actions" auto / minmax(0, 1fr);
+        width: 100%;
+        height: 100%;
     }
 
-    #tavern-notes-share-canvas {
-        width: auto;
-        max-width: 100%;
-        height: min(38dvh, 340px);
-        max-height: none;
-    }
-
-    .tn-share-actions {
-        bottom: -18px;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 6px;
-        margin: 6px -18px -18px;
-        padding: 10px 18px 14px;
-    }
-
-    .tn-share-actions .tn-share-primary {
-        grid-column: 1 / -1;
-    }
-
-    .tn-share-actions .tn-export-choice {
-        min-height: 36px;
-        white-space: nowrap;
-    }
+    .tn-share-head { padding: 6px 8px 6px 18px; }
+    .tn-share-controls { max-height: 236px; padding: 12px 16px 4px; }
+    .tn-share-section { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 10px; }
+    .tn-share-section .tn-share-label { margin: 0; }
+    .tn-share-theme-row,
+    .tn-share-bg-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .tn-share-theme-row { gap: 6px; }
+    .tn-share-theme-row .tn-share-choice { flex: 1 0 auto; min-width: 0; padding-inline: 6px; }
+    .tn-share-toggle-row { gap: 6px; }
+    .tn-share-toggle-row label { padding: 0 8px; gap: 5px; font-size: calc(13px * var(--tavern-notes-ui-scale, 1)); }
+    .tn-share-actions { padding: 10px 16px 12px; }
 }

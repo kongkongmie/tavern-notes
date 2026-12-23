@@ -41,9 +41,11 @@ import { createCaptureView, createSelectionSnapshotReader } from './features/cap
 import { createUserInputCaptureController } from './features/user-input-capture-controller.js';
 import { createUserInputMaintenanceController } from './features/user-input-maintenance-controller.js';
 import { createUserInputMaintenanceView } from './features/user-input-maintenance-view.js';
+import { SHARE_CARD_BACKGROUNDS } from './core/share-card-palette.js';
 import { createShareCardRenderer } from './features/share-card-renderer.js';
 import { createFloorSnapshotRenderer } from './features/floor-snapshot-renderer.js';
 import { createFloorSnapshotFilename } from './core/floor-snapshot-model.js';
+import { createShareCardFontLoader, SHARE_CARD_FONTS } from './features/share-card-fonts.js';
 import { createShareCardView } from './features/share-card-view.js';
 import { createShareCardController } from './features/share-card-controller.js';
 import { createNoteDetailView, renderNoteDetailContent } from './features/note-detail-view.js';
@@ -99,7 +101,7 @@ const MIGRATION_DISMISSED_KEY = 'tavern-notes-file-migration-dismissed';
 const THEME_FILE = 'tavern-notes__themes.json';
 const SETTINGS_KEY = 'tavern-notes-settings';
 const UPDATE_NOTICE_KEY = 'tavern-notes-update-notice';
-const EXTENSION_VERSION = '3.0.1';
+const EXTENSION_VERSION = '3.1.0';
 const REMOTE_MANIFEST_URL = 'https://raw.githubusercontent.com/kongkongmie/tavern-notes/main/manifest.json';
 const REMOTE_CHANGELOG_URL = 'https://raw.githubusercontent.com/kongkongmie/tavern-notes/main/CHANGELOG.md';
 const REMOTE_CHANGELOG_ANNOTATION_URL = 'https://raw.githubusercontent.com/kongkongmie/tavern-notes/main/CHANGELOG.zh-CN.md';
@@ -338,9 +340,7 @@ const TEXT_ZH_CN = {
     date: '日期',
     importFont: '导入网络字体',
     importLocalFont: '导入本地字体',
-    redrawPreview: '刷新预览',
     exportPng: '导出 PNG',
-    exportFullLengthPng: '输出全文长图',
     noShareCardToExport: '没有可导出的分享卡。',
     shareCardExportFailed: '生成图片失败。',
     shareCardExported: '已导出分享卡。',
@@ -543,9 +543,18 @@ const TEXT_ZH_CN = {
     unnamedTheme: '未命名主题',
     previewSave: '应用并保存',
     themeCalendar: '日历',
-    themeJianshu: '简书',
-    themeDialogue: '对话',
+    themeClassic: '经典',
+    themeJianshu: '锦书',
     themeMobai: '墨白',
+    themeLetter: '手札',
+    fontSong: '宋体',
+    fontKai: '楷体',
+    fontHei: '黑体',
+    myName: '我的名字',
+    shareLayout: '版式',
+    shareColor: '配色',
+    shareMore: '更多设置',
+    dateLocale: 'zh-CN',
     themeGuideContent: `主题文件说明
 
 主题 JSON 由 variables 和 assets 两部分组成。
@@ -637,9 +646,7 @@ const TEXTS = {
         noSavedFonts: '還沒有已匯入字體',
         fontHelp: '貼上 ZeoSeven 的 result.css 地址，或整段 @import CSS，然後點「匯入網路字體」。識別成功後會自動填入字體名稱並重新整理圖片。',
         findFonts: '查找免費商用字體',
-        redrawPreview: '重新整理預覽',
         exportPng: '匯出 PNG',
-        exportFullLengthPng: '輸出全文長圖',
         noShareCardToExport: '沒有可匯出的分享卡。',
         shareCardExportFailed: '產生圖片失敗。',
         shareCardExported: '已匯出分享卡。',
@@ -812,9 +819,18 @@ const TEXTS = {
         unnamedTheme: '未命名主題',
         previewSave: '套用並儲存',
         themeCalendar: '日曆',
-        themeJianshu: '簡書',
-        themeDialogue: '對話',
+        themeClassic: '經典',
+        themeJianshu: '錦書',
         themeMobai: '墨白',
+        themeLetter: '手札',
+        fontSong: '宋體',
+        fontKai: '楷體',
+        fontHei: '黑體',
+        myName: '我的名字',
+        shareLayout: '版式',
+        shareColor: '配色',
+        shareMore: '更多設定',
+        dateLocale: 'zh-TW',
         themeGuideContent: `主題 JSON 由 variables 和 assets 兩部分組成。
 
 variables 控制顏色、圓角、字體、卡片、按鈕和筆記樣式。
@@ -922,9 +938,7 @@ assets 控制標題圖示和背景圖；輸入列與摘錄按鈕使用固定預�
         date: 'Date',
         importFont: 'Import web font',
         importLocalFont: 'Import local font',
-        redrawPreview: 'Refresh preview',
         exportPng: 'Export PNG',
-        exportFullLengthPng: 'Export full-length image',
         noShareCardToExport: 'There is no share card to export.',
         shareCardExportFailed: 'Could not generate the image.',
         shareCardExported: 'Share card exported.',
@@ -1124,9 +1138,18 @@ assets 控制標題圖示和背景圖；輸入列與摘錄按鈕使用固定預�
         unnamedTheme: 'Untitled theme',
         previewSave: 'Apply & save',
         themeCalendar: 'Calendar',
-        themeJianshu: 'Jianshu',
-        themeDialogue: 'Dialogue',
+        themeClassic: 'Classic',
+        themeJianshu: 'Brocade',
         themeMobai: 'Ink White',
+        themeLetter: 'Letter',
+        fontSong: 'Song',
+        fontKai: 'Kai',
+        fontHei: 'Sans',
+        myName: 'My name',
+        shareLayout: 'Layout',
+        shareColor: 'Colour',
+        shareMore: 'More settings',
+        dateLocale: 'en-US',
         themeGuideContent: `Theme JSON has two main sections: variables and assets.
 
 variables control colors, radius, fonts, cards, buttons, and note styles.
@@ -1232,9 +1255,7 @@ Click Preview & save or Save as to create a theme file.`,
         date: '날짜',
         importFont: '웹 글꼴 가져오기',
         importLocalFont: '로컬 글꼴 가져오기',
-        redrawPreview: '미리보기 새로고침',
         exportPng: 'PNG 내보내기',
-        exportFullLengthPng: '전체 내용 긴 이미지 내보내기',
         noShareCardToExport: '내보낼 공유 카드가 없습니다.',
         shareCardExportFailed: '이미지 생성에 실패했습니다.',
         shareCardExported: '공유 카드를 내보냈습니다.',
@@ -1419,9 +1440,18 @@ Click Preview & save or Save as to create a theme file.`,
         unnamedTheme: '이름 없는 테마',
         previewSave: '적용 및 저장',
         themeCalendar: '캘린더',
-        themeJianshu: '젠슈',
-        themeDialogue: '대화',
+        themeClassic: '클래식',
+        themeJianshu: '비단 편지',
         themeMobai: '묵백',
+        themeLetter: '편지',
+        fontSong: '명조',
+        fontKai: '해서',
+        fontHei: '고딕',
+        myName: '내 이름',
+        shareLayout: '레이아웃',
+        shareColor: '색상',
+        shareMore: '추가 설정',
+        dateLocale: 'ko-KR',
         themeGuideContent: `테마 JSON은 variables와 assets 두 부분으로 구성됩니다.
 
 variables는 색상, 둥근 모서리, 글꼴, 카드, 버튼, 노트 스타일을 제어합니다.
@@ -1634,13 +1664,12 @@ const HEADER_ACTION_IDS = [
 let headerActionLayoutFrame = 0;
 
 const SHARE_CARD_THEMES = [
+    { id: 'classic', labelKey: 'themeClassic' },
     { id: 'calendar', labelKey: 'themeCalendar' },
     { id: 'jianshu', labelKey: 'themeJianshu' },
-    { id: 'dialogue', labelKey: 'themeDialogue' },
     { id: 'mobai', labelKey: 'themeMobai' },
+    { id: 'letter', labelKey: 'themeLetter' },
 ];
-
-const SHARE_CARD_BACKGROUNDS = ['#eef7f2', '#f4f0e5', '#fff4ec', '#edf2ff', '#f2e4b8', '#ffffff', '#1f1f1f', '#203b2a', '#182235', '#3a2330'];
 
 const APPLE_GLASS_DAY_VARIABLES = {
     '--tn-apple-mode': 'day',
@@ -2425,9 +2454,7 @@ systemStatusController.mount();
 let shareCardController;
 const shareCardRenderer = createShareCardRenderer({
     resolveFont: () => fontController.resolveFont(),
-    loadFont: async () => {},
-    waitForFont: (font, text) => fontController.waitForFont(font, text),
-    getCharacterAvatarUrl: getShareCardAvatarUrl,
+    loadFontCss: createShareCardFontLoader(),
     getUserAvatarUrl: getShareCardUserAvatarUrl,
     getUserName: getShareCardUserName,
     translate: t,
@@ -2448,9 +2475,7 @@ const shareCardView = createShareCardView({
             input.value = '';
             if (file) await fontController.importLocal(file);
         }
-        else if (type === 'preview') await shareCardController.preview();
         else if (type === 'export') await shareCardController.exportImage();
-        else if (type === 'export-full-length') await shareCardController.exportFullLengthImage();
         else if (type === 'error') notify(value.message, 'error');
     },
 });
@@ -3178,6 +3203,7 @@ function buildPanel() {
         renderThemeStudioMarkup,
         shareCardThemes: SHARE_CARD_THEMES,
         shareCardBackgrounds: SHARE_CARD_BACKGROUNDS,
+        shareCardFonts: SHARE_CARD_FONTS,
         idPrefix: 'tavern-notes',
         classPrefix: 'tn',
         brandIconMarkup: '<i class="fa-solid fa-book-open"></i>',
@@ -3415,38 +3441,6 @@ function openShareCard(note) {
 
 function closeShareCard() {
     shareCardController.close();
-}
-
-function syncShareCardControls() {
-    const settings = state.shareCardSettings;
-    document.querySelectorAll('.tn-share-choice').forEach(button => {
-        button.classList.toggle('active', button.dataset.shareTheme === settings.theme);
-    });
-    document.querySelectorAll('.tn-share-bg').forEach(button => {
-        button.classList.toggle('active', button.dataset.shareBg === settings.background);
-    });
-    const font = document.querySelector('#tavern-notes-share-font');
-    const savedFonts = document.querySelector('#tavern-notes-share-saved-fonts');
-    const fontSize = document.querySelector('#tavern-notes-share-font-size');
-    const fontSizeValue = document.querySelector('#tavern-notes-share-font-size-value');
-    const fontImport = document.querySelector('#tavern-notes-share-font-import');
-    const showCharacter = document.querySelector('#tavern-notes-share-show-character');
-    const showDate = document.querySelector('#tavern-notes-share-show-date');
-    if (font) font.value = settings.fontFamily || '';
-    renderSavedShareFonts(savedFonts);
-    const percent = Math.round(Math.min(Math.max(Number(settings.fontScale || 0.8), 0.65), 1.1) * 100);
-    if (fontSize) fontSize.value = String(percent);
-    if (fontSizeValue) fontSizeValue.textContent = `${percent}%`;
-    if (fontImport) fontImport.value = settings.fontImport || '';
-    if (showCharacter) showCharacter.checked = settings.showCharacter;
-    if (showDate) showDate.checked = settings.showDate;
-    fontController.applyCss();
-}
-
-function getShareCardAvatarUrl(note) {
-    const url = getCharacterAvatar(note?.character);
-    if (url) return url;
-    return '';
 }
 
 function getShareCardUserName() {
