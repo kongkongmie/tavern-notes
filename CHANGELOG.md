@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1
+
+- Clicking or moving the cursor no longer makes Tavern Notes force a full page layout to check for selected text. In long chats this could freeze the page for about 0.2 seconds.
+
 ## 3.1.0
 
 - Share cards are redrawn after WeRead's excerpt cards. There are five layouts: Classic, Calendar, Brocade, Ink White and Letter. The old Dialogue layout is gone; cards set to it open as Calendar.

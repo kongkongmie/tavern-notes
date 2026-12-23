@@ -6,7 +6,7 @@
 
 - 主仓库：`https://github.com/kongkongmie/tavern-notes`
 - 主分支：`main`
-- 已发布版本：`3.1.0`；独立 Lite 仓库已发布最终版 `1.0.0`。
+- 已发布版本：`3.1.1`；独立 Lite 仓库已发布最终版 `1.0.0`。
 
 ## 当前产品形态
 

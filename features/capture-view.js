@@ -21,23 +21,30 @@ export function createSelectionSnapshotReader({
         });
     }
 
-    function fromInput(element, offset = null) {
+    // Measuring makes the browser lay out the whole chat again, so it only happens once some text is selected.
+    function placed(rect, frame) {
+        if (!frame) return rect;
+        const offset = frame.getBoundingClientRect();
+        return { ...rect, left: rect.left + offset.left, right: rect.right + offset.left, top: rect.top + offset.top, bottom: rect.bottom + offset.top };
+    }
+
+    function fromInput(element, frame = null) {
         if (!['INPUT', 'TEXTAREA'].includes(String(element?.tagName || '').toUpperCase())) return null;
         if (element.closest?.(ignoredSelector) || element.selectionStart === element.selectionEnd) return null;
         const text = String(element.value || '').slice(element.selectionStart, element.selectionEnd).trim();
         if (!text) return null;
-        const rect = element.getBoundingClientRect();
         return {
             text,
             messageId: null,
             source: element.matches?.(inputSelector) ? 'input_selection' : 'selected_text',
-            rect: offset ? { ...rect, left: rect.left + offset.left, right: rect.right + offset.left, top: rect.top + offset.top, bottom: rect.bottom + offset.top } : rect,
+            rect: placed(element.getBoundingClientRect(), frame),
         };
     }
 
-    function fromSelection(selection, offset = null) {
-        const text = selection?.toString?.().trim();
-        if (!text || !selection.rangeCount || ignored(selection)) return null;
+    function fromSelection(selection, frame = null) {
+        if (!selection?.rangeCount || selection.isCollapsed) return null;
+        const text = selection.toString?.().trim();
+        if (!text || ignored(selection)) return null;
         const range = selection.getRangeAt(selection.rangeCount - 1);
         const rects = Array.from(range.getClientRects()).filter(rect => rect.width > 0 && rect.height > 0);
         const rect = rects.at(-1) || range.getBoundingClientRect();
@@ -45,7 +52,7 @@ export function createSelectionSnapshotReader({
             text,
             messageId: messageId(selection),
             source: 'selected_text',
-            rect: offset ? { ...rect, left: rect.left + offset.left, right: rect.right + offset.left, top: rect.top + offset.top, bottom: rect.bottom + offset.top } : rect,
+            rect: placed(rect, frame),
         };
     }
 
@@ -56,10 +63,9 @@ export function createSelectionSnapshotReader({
         if (selected) return selected;
         for (const frame of documentRef.querySelectorAll('iframe')) {
             try {
-                const offset = frame.getBoundingClientRect();
-                const input = fromInput(frame.contentDocument?.activeElement, offset);
+                const input = fromInput(frame.contentDocument?.activeElement, frame);
                 if (input) return input;
-                const snapshot = fromSelection(frame.contentWindow?.getSelection?.(), offset);
+                const snapshot = fromSelection(frame.contentWindow?.getSelection?.(), frame);
                 if (snapshot) return snapshot;
             } catch { /* cross-origin */ }
         }
@@ -88,6 +94,7 @@ export function createCaptureView({
     let observer = null;
     let unsubscribeChatChanged = null;
     let timer = null;
+    let frameRequest = null;
     let abortController = null;
     let lastSelection = null;
     let selectionDismissedUntil = 0;
@@ -141,9 +148,23 @@ export function createCaptureView({
         button.classList.add('show');
     }
 
-    function scheduleSelectionButton() {
+    function cancelSelectionUpdate() {
         clearTimeout(timer);
-        timer = setTimeout(updateSelectionButton, 80);
+        timer = null;
+        if (frameRequest !== null) windowRef.cancelAnimationFrame(frameRequest);
+        frameRequest = null;
+    }
+
+    // Even asking whether anything is selected forces a full layout while the page has pending changes.
+    // Right after a frame is drawn the layout is already done, so the question costs nothing.
+    function scheduleSelectionButton() {
+        cancelSelectionUpdate();
+        timer = setTimeout(() => {
+            frameRequest = windowRef.requestAnimationFrame(() => {
+                frameRequest = null;
+                timer = setTimeout(updateSelectionButton, 0);
+            });
+        }, 80);
     }
 
     function snapshotAvailable() {
@@ -264,8 +285,7 @@ export function createCaptureView({
 
     function destroy() {
         mounted = false;
-        clearTimeout(timer);
-        timer = null;
+        cancelSelectionUpdate();
         observer?.disconnect();
         observer = null;
         unsubscribeChatChanged?.();
